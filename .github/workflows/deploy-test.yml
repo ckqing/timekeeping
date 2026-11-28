@@ -1,0 +1,33 @@
+name: Deploy test server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timekeeping-test-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Deploy and check the service
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PASSWORD: ${{ secrets.DEPLOY_SSH_PASSWORD }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+          DEPLOY_APP_PASSWORD: ${{ secrets.DEPLOY_APP_PASSWORD }}
+          DEPLOY_SSH_PORT: ${{ vars.DEPLOY_SSH_PORT }}
+          DEPLOY_HTTP_PORT: ${{ vars.DEPLOY_HTTP_PORT }}
+          DEPLOY_HTTP_BIND: ${{ vars.DEPLOY_HTTP_BIND }}
+        run: |
+          : "${DEPLOY_SSH_PASSWORD:?Set the DEPLOY_SSH_PASSWORD Actions secret}"
+          bash scripts/deploy.sh
