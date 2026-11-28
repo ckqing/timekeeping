@@ -8,7 +8,7 @@ umask 077
 : "${DEPLOY_APP_PASSWORD:?Set DEPLOY_APP_PASSWORD for the timekeeping login}"
 
 ssh_port=${DEPLOY_SSH_PORT:-22}
-http_port=${DEPLOY_HTTP_PORT:-8080}
+http_port=${DEPLOY_HTTP_PORT:-48902}
 http_bind=${DEPLOY_HTTP_BIND:-0.0.0.0}
 valid_port() {
   [[ $1 =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 ))
