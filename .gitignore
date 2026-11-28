@@ -1,0 +1,5 @@
+/.env
+/timekeeping
+/web/node_modules/
+/web/dist/
+/config.local.json

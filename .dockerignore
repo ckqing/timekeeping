@@ -1,0 +1,16 @@
+*
+!go.mod
+!go.sum
+!*.go
+!mysql/
+mysql/*
+!mysql/races.sql
+!web/
+web/*
+!web/package.json
+!web/package-lock.json
+!web/index.html
+!web/tsconfig.json
+!web/vite.config.ts
+!web/src/
+!web/src/**

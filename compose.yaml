@@ -1,0 +1,35 @@
+services:
+  api:
+    build: .
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    environment:
+      ACCESS_CONFIG: /config.json
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MYSQL_ADDRESS: mysql:3306
+      MYSQL_DATABASE: timekeeping
+      MYSQL_USER: timekeeping
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-timekeeping-local}
+    volumes:
+      - ${ACCESS_CONFIG_FILE:-./config.json}:/config.json:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: timekeeping
+      MYSQL_USER: timekeeping
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-timekeeping-local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-local}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+volumes:
+  mysql-data:
